@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Matchday Club</string>
+    <!-- Optional: put YOUR deployed HTTPS address here before building the APK.
+         Leave empty to let each person enter the club address once on first launch. -->
+    <string name="default_server_url"></string>
+    <string name="connect_club">Connect to my club</string>
+    <string name="reload">Reload</string>
+    <string name="change_link">Link</string>
+    <string name="secure_error">Secure connection failed. Check the website address and certificate. Connection was blocked.</string>
+    <string name="connection_error">Unable to connect. Check your internet. A free server may need a minute to wake up; then tap Reload.</string>
+</resources>

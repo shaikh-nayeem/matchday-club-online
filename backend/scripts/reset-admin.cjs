@@ -1,0 +1,3 @@
+// Run only on the trusted server, or use the local recovery instructions.
+const {Db}=require('../dist/db');const {randomBytes}=require('node:crypto');const {hashPassword}=require('../dist/auth');
+(async()=>{const db=new Db();try{const password=randomBytes(12).toString('hex');const rows=await db.query("UPDATE users SET password_hash=$1,session_version=session_version+1,status='active' WHERE role='admin' RETURNING email",[await hashPassword(password)]);if(!rows.length)throw Error('No admin account found');console.log('Admin email:',rows[0].email);console.log('New password:',password);console.log('Sign in, then change it in My profile.');}finally{await db.onModuleDestroy();}})().catch(e=>{console.error(e.message);process.exit(1)});
