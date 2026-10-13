@@ -11,7 +11,7 @@ export class Db implements OnModuleDestroy {
   for(const name of ['sslmode','sslcert','sslkey','sslrootcert'])url.searchParams.delete(name);
   const cert=process.env.DATABASE_CA_CERT?.replace(/\\n/g,'\n');
   this.pool=new Pool({...(process.env.DB_HOST?{host:process.env.DB_HOST,port:5432,user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:'postgres'}:{connectionString:url.toString()}),max:3,connectionTimeoutMillis:20000,
-   ssl:process.env.DATABASE_SSL==='false'?false:{rejectUnauthorized:true,...(cert?{ca:cert}:{})}});
+      ssl:process.env.DATABASE_SSL==='false'?false:{rejectUnauthorized:process.env.DATABASE_SSL_VERIFY!=='false',...(cert?{ca:cert}:{})}});
  }
  async query(sql:string,args:any[]=[]){const c=await this.pool.connect();try{await c.query('SET search_path TO matchday');return (await c.query(sql,args)).rows;}finally{c.release();}}
  async initialize(){const c=await this.pool.connect();try{
