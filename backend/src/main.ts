@@ -7,6 +7,7 @@ import { CloudStorage } from './storage';
 import { Db } from './db';
 import { Auth, Guard } from './auth';
 import { AuthController, ClubController, MediaController } from './controllers';
+import { ChatController } from './chat';
 @Catch()
 class Errors implements ExceptionFilter {
  catch(e:any,host:ArgumentsHost){const res=host.switchToHttp().getResponse();
@@ -16,7 +17,7 @@ class Errors implements ExceptionFilter {
   console.error('API error',e.code||e.name);return res.status(500).json({message:'Unexpected server error. Please try again.'});
  }
 }
-@Module({imports:[JwtModule.register({})],controllers:[AuthController,ClubController,MediaController],providers:[Db,CloudStorage,Auth,{provide:APP_GUARD,useClass:Guard}]})
+@Module({imports:[JwtModule.register({})],  controllers:[AuthController,ClubController,MediaController,ChatController],providers:[Db,CloudStorage,Auth,{provide:APP_GUARD,useClass:Guard}]})
 class AppModule {}
 async function bootstrap(){const app=await NestFactory.create(AppModule);app.setGlobalPrefix('api');app.useGlobalPipes(new ValidationPipe({whitelist:true,forbidNonWhitelisted:true,transform:true}));app.useGlobalFilters(new Errors());app.enableShutdownHooks();await app.get(Db).initialize();await app.get(Auth).seed();await app.get(CloudStorage).initialize();await app.listen(Number(process.env.PORT||3000),process.env.API_BIND||'127.0.0.1');console.log('Matchday API ready');}
 bootstrap().catch(e=>{console.error(e.message);process.exit(1)});
