@@ -3,7 +3,7 @@
  import { onMount } from 'svelte';
  export let data;
  let state={club:{club_name:'Matchday Club',tagline:'Good friends. Great games.'},sports:[],teams:[],matches:[],members:[],media:[],announcements:[],attendance:[],roster:[],user:data.user};
- let tab='overview',sport='all',search='',loading=true,busy=false,error='',notice='',modal='',editing=null,f={},selectedFile=null,rosterTeam=null,dark=false,lastUpdated='';
+ let menuOpen=false,tab='overview',,sport='all',search='',loading=true,busy=false,error='',notice='',modal='',editing=null,f={},selectedFile=null,rosterTeam=null,dark=false,lastUpdated='';
  const titles={overview:'Your club, all together.',matches:'Make time for the game.',teams:'Find your people.',gallery:'The moments that matter.',news:'Around the club.',members:'Your club members.',settings:'Make this club yours.',profile:'Your player profile.'};
  const descriptions={overview:'A little planning. A lot of good memories.',matches:'Schedules, scores and who’s showing up.',teams:'Football, cricket and everything in between.',gallery:'Photos, clips and post-match celebrations.',news:'The latest news from your admin.',members:'Approve new friends and manage membership.',settings:'Club details, registration and sports.',profile:'Keep your details up to date.'};
  const nav=[['overview','◈','Overview'],['matches','▦','Matches'],['teams','⚑','Teams'],['gallery','▧','Gallery'],['news','☷','Club news']];
@@ -21,7 +21,7 @@
  const initials=s=>s.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
  function inputDate(s){const d=s?new Date(s):new Date(Date.now()+86400000);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
  function focusDialog(node){const previous=document.activeElement;const old=document.body.style.overflow;document.body.style.overflow='hidden';node.focus();const handler=e=>{if(e.key==='Escape'&&!busy){modal='';return;}if(e.key!=='Tab')return;const items=[...node.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea,select,[tabindex="0"]')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===node)){e.preventDefault();last.focus();}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===node)){e.preventDefault();first.focus();}};node.addEventListener('keydown',handler);return {destroy(){node.removeEventListener('keydown',handler);document.body.style.overflow=old;previous?.focus();}};}
- function navigate(value){tab=value;search='';sport='all';error='';notice='';}
+ function navigate(value){tab=value;menuOpen=false;search='';sport='all';error='';notice='';}
  async function api(path,method='GET',body){const r=await fetch('/api/'+path,{method,headers:body&&!(body instanceof FormData)?{'Content-Type':'application/json'}:undefined,body:body instanceof FormData?body:body?JSON.stringify(body):undefined});if(r.status===401){window.location.assign('/login');throw Error('Please sign in again.');}const v=await r.json();if(!r.ok)throw Error(Array.isArray(v.message)?v.message.join('. '):v.message||'Request failed');return v;}
  async function refresh(quiet=false){if(!quiet)loading=true;try{state=await api('dashboard');lastUpdated=new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(!quiet)error='';}catch(e){error=e.message;}finally{loading=false;}}
  async function act(path,method,body,message){busy=true;error='';try{await api(path,method,body);await refresh(true);notice=message;return true;}catch(e){error=e.message;return false;}finally{busy=false;}}
@@ -64,10 +64,10 @@
 </script>
 <svelte:head><title>{state.club.club_name} | {tab[0].toUpperCase()+tab.slice(1)}</title><meta name="description" content="Your club’s home for teams, fixtures, results and match-day memories."/></svelte:head>
 <div class="shell">
- <aside class="sidebar"><a class="brand" href="/"><span class="brand-mark">m<span>●</span></span><span>{state.club.club_name}</span></a><div class="side-label">THE CLUBHOUSE</div><nav aria-label="Club navigation">{#each nav as item}<button class:active={tab===item[0]} onclick={()=>navigate(item[0])}><span>{item[1]}</span>{item[2]}{#if item[0]==='matches'}<em>{upcoming.length}</em>{/if}</button>{/each}</nav>
+ {#if menuOpen}<button class="menu-backdrop" aria-label="Close menu" onclick={()=>menuOpen=false}></button>{/if}<aside class="sidebar" class:open={menuOpen}><a class="brand" href="/"><span class="brand-mark">m<span>●</span></span><span>{state.club.club_name}</span></a><div class="side-label">THE CLUBHOUSE</div><nav aria-label="Club navigation">{#each nav as item}<button class:active={tab===item[0]} onclick={()=>navigate(item[0])}><span>{item[1]}</span>{item[2]}{#if item[0]==='matches'}<em>{upcoming.length}</em>{/if}</button>{/each}</nav>
  {#if admin}<div class="side-label">ADMIN WORKSPACE</div><nav aria-label="Admin navigation"><button class:active={tab==='members'} onclick={()=>navigate('members')}><span>♙</span>Members{#if pending}<em class="pending">{pending}</em>{/if}</button><button class:active={tab==='settings'} onclick={()=>navigate('settings')}><span>⚙</span>Club settings</button></nav>{/if}
  <div class="side-bottom"><div class="club-note"><span>PLAY MORE. PLAN LESS.</span><p>Your next great game<br/>starts with a plan.</p></div><button class="profile-link" onclick={()=>navigate('profile')}><span class="avatar">{initials(state.user.name)}</span><span><strong>{state.user.name}</strong><small>{admin?'Club admin':'Club member'}</small></span><span>↗</span></button></div></aside>
- <div class="main"><header class="topbar"><div><span class="status-dot"></span> Your club, connected <span class="desktop-only muted"> / {new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="header-actions"><button class="icon-button" onclick={toggleTheme} aria-label={dark?'Light mode':'Night mode'}>{dark?'☀':'☾'}</button><button class="quiet" onclick={()=>refresh()} disabled={busy}>↻ Refresh</button><form method="POST" action="/logout"><button class="quiet">Sign out</button></form></div></header>
+ <div class="main"><header class="topbar"><button class="menu-button" aria-label="Open menu" onclick={()=>menuOpen=true}>☰ Menu</button><div><span class="status-dot"></span> Your club, connected <span class="desktop-only muted"> / {new Date().toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span></div><div class="header-actions"><button class="icon-button" onclick={toggleTheme} aria-label={dark?'Light mode':'Night mode'}>{dark?'☀':'☾'}</button><button class="quiet" onclick={()=>refresh()} disabled={busy}>↻ Refresh</button><form method="POST" action="/logout"><button class="quiet">Sign out</button></form></div></header>
  <main class="content"><div class="page-heading"><div><span class="eyebrow">{admin?'YOUR CLUB. YOUR CALL.':'BETTER TOGETHER.'}</span><h1>{titles[tab]}</h1><p class="muted">{descriptions[tab]}</p></div><div>{#if admin&&tab==='matches'}<button class="primary" onclick={()=>open('match')}>+ Schedule match</button>{:else if admin&&tab==='teams'}<button class="primary" onclick={()=>open('team')}>+ Create team</button>{:else if tab==='gallery'}<button class="primary" onclick={()=>open('media')}>+ Upload memory</button>{:else if admin&&tab==='news'}<button class="primary" onclick={()=>open('news')}>+ Post announcement</button>{/if}</div></div>
  {#if error&&!modal}<div class="notice" role="alert">{error}</div>{/if}{#if notice}<div class="notice success" role="status">{notice}<button aria-label="Dismiss message" onclick={()=>notice=''}>×</button></div>{/if}
  {#if loading}<div class="empty">Loading your clubhouse…</div>{:else}
@@ -103,3 +103,16 @@
  {:else if modal==='club'}<label>Club name<input required maxlength="80" bind:value={f.club_name}/></label><label>Club tagline<input maxlength="180" bind:value={f.tagline}/></label><label class="check"><input type="checkbox" bind:checked={f.registration_open}/> Allow new friends to register (admin approval required)</label>
  {/if}<div class="modal-footer"><button type="button" class="secondary" disabled={busy} onclick={()=>modal=''}>Cancel</button><button class="primary" disabled={busy}>{busy?'Saving…':modal==='roster'?'Add player':modal==='media'&&!editing?'Upload memory':'Save changes'}</button></div>
  </form></div></div>{/if}
+<style>
+ :global(.menu-button){display:none}
+ @media (max-width:1000px){
+  :global(.shell){display:block!important}
+  :global(.main){width:100%!important;margin-left:0!important}
+  :global(.menu-button){display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(0,0,0,.18);background:#fff;color:#1a3d33;border-radius:12px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+  :global(.sidebar){position:fixed!important;top:0;bottom:0;left:0;width:min(82vw,300px)!important;height:100dvh!important;z-index:60;overflow-y:auto;display:flex!important;flex-direction:column!important;transform:translateX(-105%);transition:transform .25s ease;box-shadow:6px 0 24px rgba(0,0,0,.25)}
+  :global(.sidebar.open){transform:translateX(0)}
+  :global(.sidebar nav){display:flex!important;flex-direction:column!important;gap:4px}
+  :global(.sidebar nav button){width:100%;text-align:left}
+  :global(.menu-backdrop){position:fixed;inset:0;background:rgba(0,0,0,.45);border:0;z-index:50}
+ }
+</style>
