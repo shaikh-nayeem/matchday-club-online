@@ -4,7 +4,7 @@ import { onMount } from 'svelte';
  import { updated } from '$app/stores';
  export let data;
  let state={club:{club_name:'Matchday Club',tagline:'Good friends. Great games.'},sports:[],teams:[],matches:[],members:[],media:[],announcements:[],attendance:[],roster:[],user:data.user};
- let menuOpen=false,tab='overview',,sport='all',search='',loading=true,busy=false,error='',notice='',modal='',editing=null,f={},selectedFile=null,rosterTeam=null,dark=false,lastUpdated='';
+ let menuOpen=false,tab='overview',sport='all',search='',loading=true,busy=false,error='',notice='',modal='',editing=null,f={},selectedFile=null,rosterTeam=null,dark=false,lastUpdated='';
  const titles={overview:'Your club, all together.',matches:'Make time for the game.',teams:'Find your people.',gallery:'The moments that matter.',news:'Around the club.',members:'Your club members.',settings:'Make this club yours.',profile:'Your player profile.'};
  const descriptions={overview:'A little planning. A lot of good memories.',matches:'Schedules, scores and who’s showing up.',teams:'Football, cricket and everything in between.',gallery:'Photos, clips and post-match celebrations.',news:'The latest news from your admin.',members:'Approve new friends and manage membership.',settings:'Club details, registration and sports.',profile:'Keep your details up to date.'};
  const nav=[['overview','◈','Overview'],['matches','▦','Matches'],['teams','⚑','Teams'],['gallery','▧','Gallery'],['news','☷','Club news']];
