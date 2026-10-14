@@ -1,6 +1,7 @@
 <script>
  import SportIcon from '$lib/SportIcon.svelte';
- import { onMount } from 'svelte';
+import { onMount } from 'svelte';
+ import { updated } from '$app/stores';
  export let data;
  let state={club:{club_name:'Matchday Club',tagline:'Good friends. Great games.'},sports:[],teams:[],matches:[],members:[],media:[],announcements:[],attendance:[],roster:[],user:data.user};
  let menuOpen=false,tab='overview',,sport='all',search='',loading=true,busy=false,error='',notice='',modal='',editing=null,f={},selectedFile=null,rosterTeam=null,dark=false,lastUpdated='';
