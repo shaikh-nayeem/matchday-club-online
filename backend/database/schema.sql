@@ -50,3 +50,12 @@ CREATE TABLE IF NOT EXISTS settings (
  registration_open boolean NOT NULL DEFAULT true
 );
 INSERT INTO settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING;
+CREATE TABLE IF NOT EXISTS chat_messages (
+ id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+ user_id integer NOT NULL REFERENCES users(id),
+ body varchar(2000) NOT NULL DEFAULT '',
+ attachment_name text, attachment_mime text,
+ attachment_original varchar(180), attachment_size integer,
+ created_at timestamptz NOT NULL DEFAULT now(), deleted_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS chat_messages_created ON chat_messages(created_at DESC);
