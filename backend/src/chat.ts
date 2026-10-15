@@ -53,7 +53,7 @@ export class ChatController {
   async list() {
     return this.db.query(
       `SELECT * FROM (
-         SELECT c.id, c.user_id, u.name, c.body, c.attachment_mime, c.attachment_original, c.attachment_size, c.created_at
+         SELECT c.id, c.user_id, u.name, (u.avatar_name IS NOT NULL) AS has_avatar, c.body, c.attachment_mime, c.attachment_original, c.attachment_size, c.created_at
          FROM chat_messages c JOIN users u ON u.id = c.user_id
          WHERE c.deleted_at IS NULL ORDER BY c.id DESC LIMIT 150
        ) t ORDER BY id ASC`
