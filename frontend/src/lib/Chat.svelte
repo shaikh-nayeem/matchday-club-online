@@ -80,7 +80,7 @@
     {#each messages as m, i (m.id)}
       {#if i === 0 || !sameDay(messages[i - 1].created_at, m.created_at)}<div class="day"><span>{day(m.created_at)}</span></div>{/if}
       <div class="row" class:mine={m.user_id === user.id}>
-        {#if m.user_id !== user.id}<span class="avatar">{initials(m.name)}</span>{/if}
+        {#if m.user_id !== user.id}{#if m.has_avatar}<img class="avatar" style="margin:0;object-fit:cover" src={'/api/avatars/' + m.user_id} alt="" />{:else}<span class="avatar">{initials(m.name)}</span>{/if}{/if}
         <div class="bubble">
           <div class="meta"><strong>{m.user_id === user.id ? 'You' : m.name}</strong><span>{time(m.created_at)}</span></div>
           {#if m.attachment_mime}
