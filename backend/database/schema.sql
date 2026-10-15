@@ -65,3 +65,4 @@ ALTER TABLE matches ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users
 ALTER TABLE sports ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_name text;
