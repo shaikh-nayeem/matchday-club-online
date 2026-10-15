@@ -35,7 +35,7 @@ export class AuthController {
 }
 @Controller()
 export class ClubController {
- constructor(private db:Db){}
+ constructor(private db:Db){}  private async mayManage(table:'sports'|'teams'|'matches'|'announcements',id:number,req:any){   if(req.user.role==='admin')return;   const col=table==='announcements'?'author_id':'created_by';   const [r]=await this.db.query(`SELECT ${col} AS owner FROM ${table} WHERE id=$1`,[id]);   if(!r||r.owner!==req.user.id)throw new ForbiddenException('You can only change items you added. Ask the admin for help.');  }
  @Public() @Get('health') health(){return {status:'ok'};}
  @Public() @Get('club') async club(){return found(await this.db.query('SELECT * FROM settings WHERE id=1'));}
  @Admin() @Patch('club') async updateClub(@Body() d:D.SettingsDto){return found(await this.db.query('UPDATE settings SET club_name=$1,tagline=$2,registration_open=$3 WHERE id=1 RETURNING *',[d.club_name.trim(),d.tagline,d.registration_open]));}
@@ -62,7 +62,7 @@ export class ClubController {
  @Admin() @Post('members/:id/password') async reset(@Param('id',ParseIntPipe) id:number,@Body() d:D.ResetPasswordDto){
   const hash=await hashPassword(d.password);return this.db.transaction(async c=>{const u=found((await c.query('SELECT * FROM users WHERE id=$1',[id])).rows);if(u.role==='admin')throw new ForbiddenException('Use My profile to change your own password.');await c.query('UPDATE users SET password_hash=$1,session_version=session_version+1 WHERE id=$2',[hash,id]);return {message:'Password reset. Existing sessions invalidated.'};});
  }
- @Admin() @Post('sports') async sport(@Body() d:D.SportDto){return found(await this.db.query('INSERT INTO sports(name,scoring,active) VALUES($1,$2,$3) RETURNING *',[d.name.trim(),d.scoring,d.active]));}
+ @Post('sports') async sport(@Body() d:D.SportDto,@Req() req:any){return found(await this.db.query('INSERT INTO sports(name,scoring,active,created_by) VALUES($1,$2,$3,$4) RETURNING *',[d.name.trim(),d.scoring,d.active,req.user.id]));}
  @Admin() @Patch('sports/:id') async editSport(@Param('id',ParseIntPipe) id:number,@Body() d:D.SportDto){return found(await this.db.query('UPDATE sports SET name=$1,scoring=$2,active=$3 WHERE id=$4 RETURNING *',[d.name.trim(),d.scoring,d.active,id]));}
  @Admin() @Post('teams') createTeam(@Body() d:D.TeamDto){return this.saveTeam(d);}
  @Admin() @Patch('teams/:id') editTeam(@Param('id',ParseIntPipe) id:number,@Body() d:D.TeamDto){return this.saveTeam(d,id);}
