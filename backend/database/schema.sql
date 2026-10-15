@@ -59,3 +59,6 @@ CREATE TABLE IF NOT EXISTS chat_messages (
  created_at timestamptz NOT NULL DEFAULT now(), deleted_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS chat_messages_created ON chat_messages(created_at DESC);
+ALTER TABLE sports ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
