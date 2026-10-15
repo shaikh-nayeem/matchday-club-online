@@ -119,7 +119,7 @@
   .day { text-align: center; margin: 6px 0; font-size: 12px; opacity: .6; }
   .row { display: flex; gap: 8px; align-items: flex-end; max-width: 100%; }
   .row.mine { justify-content: flex-end; }
-  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1a5c47; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #6f4e37; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
   .bubble { max-width: min(80%, 460px); background: rgba(127,127,127,.15); padding: 8px 12px; border-radius: 16px; overflow-wrap: anywhere; }
   .row.mine .bubble { background: #1a5c47; color: #fff; }
   .row.mine .bubble a { color: #fff; }
