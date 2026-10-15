@@ -9,7 +9,7 @@ export const Public=()=>SetMetadata('public',true);
 export const Admin=()=>SetMetadata('admin',true);
 export async function hashPassword(password:string){const salt=randomBytes(16).toString('hex');const hash=await scrypt(password,salt,64) as Buffer;return `${salt}:${hash.toString('hex')}`;}
 export async function checkPassword(password:string,stored:string){const [salt,key]=stored.split(':');const actual=await scrypt(password,salt,64) as Buffer;const expected=Buffer.from(key,'hex');return expected.length===actual.length&&timingSafeEqual(actual,expected);}
-export const safeUser=(u:any)=>({id:u.id,name:u.name,email:u.email,role:u.role,status:u.status,bio:u.bio,created_at:u.created_at});
+export const safeUser=(u:any)=>({id:u.id,name:u.name,email:u.email,role:u.role,status:u.status,bio:u.bio,created_at:u.created_at,has_avatar:!!u.avatar_name});
 @Injectable()
 export class Auth {
  private secret=process.env.JWT_SECRET||'';
