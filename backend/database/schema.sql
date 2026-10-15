@@ -62,3 +62,6 @@ CREATE INDEX IF NOT EXISTS chat_messages_created ON chat_messages(created_at DES
 ALTER TABLE sports ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE sports ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS created_by integer REFERENCES users(id);
