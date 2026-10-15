@@ -5,3 +5,74 @@
 @media(max-width:540px){.cards.two,.cards.three{grid-template-columns:1fr}.hero-art{display:none}.hero{min-height:240px}.hero h2{font-size:36px}.page-heading{display:block}.page-heading>div+div:not(:empty){margin-top:16px}.stats{gap:7px}.stats button{padding:14px 10px}.stats span{font-size:10px}.stats strong{font-size:28px}.stats small{font-size:8px;line-height:1.5;display:block}.topbar{font-size:9px;gap:2px}.header-actions{gap:0}.quiet{font-size:10px;padding:8px}.icon-button{width:30px;height:30px}.content{padding:24px 16px 12px}.search{max-width:none}.filters{gap:12px}.sport-filter button{font-size:11px;padding:8px 10px}.form-grid{grid-template-columns:1fr}.modal{padding:22px 18px}.modal-backdrop{padding:18px 10px}.modal-heading h2{font-size:22px}.settings-card,.news-card{padding:22px}.auth-story{min-height:235px}.auth-story h1{font-size:34px}.auth-story .brand{font-size:17px}.auth-form h2{font-size:29px}footer{font-size:8px}.media-card img,.media-card video{height:230px}}
 
 .sport-svg{width:18px;height:18px;display:inline-block;vertical-align:middle;flex:none}.sport-icon .sport-svg{width:27px;height:27px}.field span .sport-svg{width:86px;height:86px}.field b .sport-svg{width:90px;height:90px}.sport-label{display:inline-flex;align-items:center;gap:6px}.sport-setting>span>.sport-svg{margin-right:6px}
+
+/* =========================================================
+   UM Wales Sports Club - COFFEE THEME
+   Edit these variables to customize the palette.
+   Applies to both light and dark modes.
+   ========================================================= */
+:root {
+  --bg: #F7F1E9;       /* Latte cream page background */
+  --panel: #FFF9F0;    /* Card and sidebar surface */
+  --ink: #3B271C;      /* Espresso text */
+  --muted: #806D60;    /* Warm secondary text */
+  --border: #E5D7C7;   /* Soft beige outlines */
+  --green: #79503A;    /* Primary coffee brown (original variable name retained) */
+  --soft: #EFE1D1;     /* Cappuccino backgrounds */
+  --lime: #E8C28C;     /* Caramel highlight (original variable name retained) */
+  --red: #B44949;
+  --shadow: 0 18px 60px #3B271C16;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* Dark coffee appearance, used when the theme toggle selects dark. */
+[data-theme=dark] {
+  --bg: #1D1511;       /* Deep espresso page */
+  --panel: #30231C;    /* Roasted-coffee cards/sidebar */
+  --ink: #F7EBDD;      /* Cream-colored readable text */
+  --muted: #C0A999;
+  --border: #4F3C30;
+  --green: #DBA979;    /* Caramel actions and active links */
+  --soft: #463327;
+  --lime: #E8BD81;
+  --red: #F0A4A0;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* Elements which had hard-coded green backgrounds in the source CSS. */
+.hero { background: #684431; }
+.auth-story { background: #684431; }
+.hero p, .auth-story p { color: #F0DCCB; }
+.pill { border-color: #D9AC8066; color: #FFE3BC; }
+.eyebrow.light, .art-tag { color: #E8C28C; }
+.status-dot { background: #C49B6C; }
+.field,
+.field:before,
+.field:after { border-color: #E6CAA055; }
+.field div { border-left-color: #E6CAA055; border-right-color: #E6CAA055; }
+.team-avatar { background: #EFDDC7; color: #734A31; }
+.team-avatar.away { background: #E8D7C8; color: #654A3B; }
+.pending-card { background: #F6E5CC; border-color: #E7C99E; color: #6E4A2E; }
+.notice.success { background: #E9D7BD; color: #684431; }
+input:focus, textarea:focus, select:focus {
+  border-color: #BD8F66;
+  box-shadow: 0 0 0 3px #BD8F6630;
+}
+button:focus-visible, a:focus-visible { outline-color: #C89B69; }
+.auth-story .brand-mark { background: var(--lime); color: #3B271C; }
+
+/* Keep buttons and controls readable in dark coffee mode. */
+[data-theme=dark] .primary,
+[data-theme=dark] .brand-mark,
+[data-theme=dark] .sport-filter button.selected { color: #211710; }
+[data-theme=dark] .hero,
+[data-theme=dark] .auth-story { background: #503526; }
+[data-theme=dark] .hero p,
+[data-theme=dark] .auth-story p { color: #E9CBB4; }
+[data-theme=dark] .team-avatar { background: #573D2B; color: #F6D8B4; }
+[data-theme=dark] .team-avatar.away { background: #4B382E; color: #ECD0AE; }
+[data-theme=dark] .pending-card { background: #493323; border-color: #745238; color: #F0C89C; }
+[data-theme=dark] .notice.success { background: #493323; color: #F0C89C; }
+[data-theme=dark] .auth-story .brand-mark { color: #271A12; }
