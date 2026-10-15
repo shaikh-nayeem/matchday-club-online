@@ -35,7 +35,14 @@ export class AuthController {
 }
 @Controller()
 export class ClubController {
- constructor(private db:Db){}  private async mayManage(table:'sports'|'teams'|'matches'|'announcements',id:number,req:any){   if(req.user.role==='admin')return;   const col=table==='announcements'?'author_id':'created_by';   const [r]=await this.db.query(`SELECT ${col} AS owner FROM ${table} WHERE id=$1`,[id]);   if(!r||r.owner!==req.user.id)throw new ForbiddenException('You can only change items you added. Ask the admin for help.');  }
+ constructor(private db:Db){}
+ // Admin may change anything. A member may only change items they created.
+ private async mayManage(table:'sports'|'teams'|'matches'|'announcements',id:number,req:any){
+  if(req.user.role==='admin')return;
+  const col=table==='announcements'?'author_id':'created_by';
+  const [r]=await this.db.query(`SELECT ${col} AS owner FROM ${table} WHERE id=$1`,[id]);
+  if(!r||r.owner!==req.user.id)throw new ForbiddenException('You can only change items you added. Ask the admin for help.');
+ }
  @Public() @Get('health') health(){return {status:'ok'};}
  @Public() @Get('club') async club(){return found(await this.db.query('SELECT * FROM settings WHERE id=1'));}
  @Admin() @Patch('club') async updateClub(@Body() d:D.SettingsDto){return found(await this.db.query('UPDATE settings SET club_name=$1,tagline=$2,registration_open=$3 WHERE id=1 RETURNING *',[d.club_name.trim(),d.tagline,d.registration_open]));}
@@ -64,42 +71,42 @@ export class ClubController {
  }
  @Post('sports') async sport(@Body() d:D.SportDto,@Req() req:any){return found(await this.db.query('INSERT INTO sports(name,scoring,active,created_by) VALUES($1,$2,$3,$4) RETURNING *',[d.name.trim(),d.scoring,d.active,req.user.id]));}
  @Admin() @Patch('sports/:id') async editSport(@Param('id',ParseIntPipe) id:number,@Body() d:D.SportDto){return found(await this.db.query('UPDATE sports SET name=$1,scoring=$2,active=$3 WHERE id=$4 RETURNING *',[d.name.trim(),d.scoring,d.active,id]));}
- @Admin() @Post('teams') createTeam(@Body() d:D.TeamDto){return this.saveTeam(d);}
- @Admin() @Patch('teams/:id') editTeam(@Param('id',ParseIntPipe) id:number,@Body() d:D.TeamDto){return this.saveTeam(d,id);}
- private saveTeam(d:D.TeamDto,id?:number){return this.db.transaction(async c=>{
+ @Post('teams') createTeam(@Body() d:D.TeamDto,@Req() req:any){return this.saveTeam(d,undefined,req.user.id);}
+ @Patch('teams/:id') async editTeam(@Param('id',ParseIntPipe) id:number,@Body() d:D.TeamDto,@Req() req:any){await this.mayManage('teams',id,req);return this.saveTeam(d,id,req.user.id);}
+ private saveTeam(d:D.TeamDto,id?:number,uid?:number){return this.db.transaction(async c=>{
   if(!(await c.query('SELECT id FROM sports WHERE id=$1 AND active=true',[d.sport_id])).rows.length)throw new BadRequestException('Choose an active sport.');
   if(id){const old=found((await c.query('SELECT * FROM teams WHERE id=$1 AND deleted_at IS NULL',[id])).rows);if(old.sport_id!==d.sport_id&&(await c.query('SELECT id FROM matches WHERE home_team_id=$1 OR away_team_id=$1',[id])).rows.length)throw new ConflictException('A team with match history cannot change sport.');return found((await c.query('UPDATE teams SET name=$1,sport_id=$2,description=$3 WHERE id=$4 RETURNING *',[d.name.trim(),d.sport_id,d.description,id])).rows);}
-  return found((await c.query('INSERT INTO teams(name,sport_id,description) VALUES($1,$2,$3) RETURNING *',[d.name.trim(),d.sport_id,d.description])).rows);
+  return found((await c.query('INSERT INTO teams(name,sport_id,description,created_by) VALUES($1,$2,$3,$4) RETURNING *',[d.name.trim(),d.sport_id,d.description,uid])).rows);
  });}
- @Admin() @Delete('teams/:id') removeTeam(@Param('id',ParseIntPipe) id:number){return this.db.transaction(async c=>{
+ @Delete('teams/:id') async removeTeam(@Param('id',ParseIntPipe) id:number,@Req() req:any){await this.mayManage('teams',id,req);return this.db.transaction(async c=>{
   if((await c.query("SELECT id FROM matches WHERE deleted_at IS NULL AND status IN ('scheduled','live','postponed') AND (home_team_id=$1 OR away_team_id=$1)",[id])).rows.length)throw new ConflictException('Cancel or complete this team’s scheduled matches first.');
   return found((await c.query('UPDATE teams SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *',[id])).rows);
  });}
- @Admin() @Post('teams/:id/members') addMember(@Param('id',ParseIntPipe) id:number,@Body() d:D.TeamMemberDto){return this.db.transaction(async c=>{
+ @Post('teams/:id/members') async addMember(@Param('id',ParseIntPipe) id:number,@Body() d:D.TeamMemberDto,@Req() req:any){await this.mayManage('teams',id,req);return this.db.transaction(async c=>{
   found((await c.query('SELECT id FROM teams WHERE id=$1 AND deleted_at IS NULL',[id])).rows);
   if(!(await c.query("SELECT id FROM users WHERE id=$1 AND status='active'",[d.user_id])).rows.length)throw new BadRequestException('Choose an active member.');
   await c.query('INSERT INTO team_members(team_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[id,d.user_id]);return {message:'Member added to team'};
  });}
- @Admin() @Delete('teams/:id/members/:userId') async removeTeamMember(@Param('id',ParseIntPipe) id:number,@Param('userId',ParseIntPipe) uid:number){await this.db.query('DELETE FROM team_members WHERE team_id=$1 AND user_id=$2',[id,uid]);return {message:'Member removed from team'};}
- @Admin() @Post('matches') createMatch(@Body() d:D.MatchDto){return this.saveMatch(d);}
- @Admin() @Patch('matches/:id') editMatch(@Param('id',ParseIntPipe) id:number,@Body() d:D.MatchDto){return this.saveMatch(d,id);}
- private saveMatch(d:D.MatchDto,id?:number){return this.db.transaction(async c=>{
+ @Delete('teams/:id/members/:userId') async removeTeamMember(@Param('id',ParseIntPipe) id:number,@Param('userId',ParseIntPipe) uid:number,@Req() req:any){await this.mayManage('teams',id,req);await this.db.query('DELETE FROM team_members WHERE team_id=$1 AND user_id=$2',[id,uid]);return {message:'Member removed from team'};}
+ @Post('matches') createMatch(@Body() d:D.MatchDto,@Req() req:any){return this.saveMatch(d,undefined,req.user.id);}
+ @Patch('matches/:id') async editMatch(@Param('id',ParseIntPipe) id:number,@Body() d:D.MatchDto,@Req() req:any){await this.mayManage('matches',id,req);return this.saveMatch(d,id,req.user.id);}
+ private saveMatch(d:D.MatchDto,id?:number,uid?:number){return this.db.transaction(async c=>{
   if(d.home_team_id===d.away_team_id)throw new BadRequestException('Choose two different teams.');
   if(!(await c.query('SELECT id FROM sports WHERE id=$1 AND active=true',[d.sport_id])).rows.length)throw new BadRequestException('Choose an active sport.');
   if((await c.query('SELECT id FROM teams WHERE id=ANY($1::int[]) AND sport_id=$2 AND deleted_at IS NULL',[[d.home_team_id,d.away_team_id],d.sport_id])).rows.length!==2)throw new BadRequestException('Both teams must be active and belong to the selected sport.');
   if(d.status==='completed'&&(!d.home_score.trim()||!d.away_score.trim()))throw new BadRequestException('Enter both scores before completing a match.');
   const values=[d.sport_id,d.home_team_id,d.away_team_id,d.starts_at,d.venue.trim(),d.format,d.status,d.home_score,d.away_score,d.notes];
   if(id)return found((await c.query('UPDATE matches SET sport_id=$1,home_team_id=$2,away_team_id=$3,starts_at=$4,venue=$5,format=$6,status=$7,home_score=$8,away_score=$9,notes=$10 WHERE id=$11 AND deleted_at IS NULL RETURNING *',[...values,id])).rows);
-  return found((await c.query('INSERT INTO matches(sport_id,home_team_id,away_team_id,starts_at,venue,format,status,home_score,away_score,notes) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *',values)).rows);
+  return found((await c.query('INSERT INTO matches(sport_id,home_team_id,away_team_id,starts_at,venue,format,status,home_score,away_score,notes,created_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',[...values,uid])).rows);
  });}
- @Admin() @Delete('matches/:id') async removeMatch(@Param('id',ParseIntPipe) id:number){return found(await this.db.query('UPDATE matches SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *',[id]));}
+ @Delete('matches/:id') async removeMatch(@Param('id',ParseIntPipe) id:number,@Req() req:any){await this.mayManage('matches',id,req);return found(await this.db.query('UPDATE matches SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *',[id]));}
  @Post('matches/:id/attendance') attendance(@Param('id',ParseIntPipe) id:number,@Body() d:D.AttendanceDto,@Req() req:any){return this.db.transaction(async c=>{
   const m=found((await c.query('SELECT * FROM matches WHERE id=$1 AND deleted_at IS NULL',[id])).rows);if(!['scheduled','postponed'].includes(m.status))throw new BadRequestException('Attendance is closed for this match.');
   return found((await c.query('INSERT INTO attendance(match_id,user_id,answer) VALUES($1,$2,$3) ON CONFLICT(match_id,user_id) DO UPDATE SET answer=EXCLUDED.answer RETURNING *',[id,req.user.id,d.answer])).rows);
  });}
- @Admin() @Post('announcements') async announce(@Body() d:D.AnnouncementDto,@Req() req:any){return found(await this.db.query('INSERT INTO announcements(title,body,author_id) VALUES($1,$2,$3) RETURNING *',[d.title.trim(),d.body,req.user.id]));}
- @Admin() @Patch('announcements/:id') async editAnnouncement(@Param('id',ParseIntPipe) id:number,@Body() d:D.AnnouncementDto){return found(await this.db.query('UPDATE announcements SET title=$1,body=$2 WHERE id=$3 AND deleted_at IS NULL RETURNING *',[d.title.trim(),d.body,id]));}
- @Admin() @Delete('announcements/:id') async removeAnnouncement(@Param('id',ParseIntPipe) id:number){return found(await this.db.query('UPDATE announcements SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *',[id]));}
+ @Post('announcements') async announce(@Body() d:D.AnnouncementDto,@Req() req:any){return found(await this.db.query('INSERT INTO announcements(title,body,author_id) VALUES($1,$2,$3) RETURNING *',[d.title.trim(),d.body,req.user.id]));}
+ @Patch('announcements/:id') async editAnnouncement(@Param('id',ParseIntPipe) id:number,@Body() d:D.AnnouncementDto,@Req() req:any){await this.mayManage('announcements',id,req);return found(await this.db.query('UPDATE announcements SET title=$1,body=$2 WHERE id=$3 AND deleted_at IS NULL RETURNING *',[d.title.trim(),d.body,id]));}
+ @Delete('announcements/:id') async removeAnnouncement(@Param('id',ParseIntPipe) id:number,@Req() req:any){await this.mayManage('announcements',id,req);return found(await this.db.query('UPDATE announcements SET deleted_at=now() WHERE id=$1 AND deleted_at IS NULL RETURNING *',[id]));}
 }
 @Controller('media')
 export class MediaController {
