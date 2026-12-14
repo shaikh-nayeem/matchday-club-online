@@ -1,0 +1,20 @@
+# Secrets: keep real values in Render/Supabase, never in Git
+.env
+.env.*
+!.env.example
+*.pem
+*.jks
+*.keystore
+google-services.json
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.svelte-kit/
+.gradle/
+.idea/
+*.iml
+local.properties
+android-app/app/build/
+.DS_Store
